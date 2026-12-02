@@ -3,11 +3,13 @@ import avventureRouter from "./routers/avventureRouter.js";
 import episodiRouter from "./routers/episodiRouter.js";
 import notFound from "./middlewares/notFound.js";
 import errorHandler from "./middlewares/errorHandler.js";
+import cors from "cors";
 
 const server = express();
 const port = process.env.PORT || 3000;
 
 //Middleware per il parsing del corpo delle richieste JSON
+server.use(cors({ origin: "http://localhost:5173" }));
 server.use(express.json());
 
 server.get("/", (req, res) => {
