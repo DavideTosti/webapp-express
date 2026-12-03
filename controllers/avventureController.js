@@ -31,6 +31,7 @@ export async function avventureIndex(req, res) {
       descrizioneAvventura: true,
       sistemaGioco: true,
       status: true,
+      episodi: true,
     },
     orderBy: {
       id: "asc",
@@ -64,6 +65,9 @@ export async function avventureShow(req, res) {
           id: true,
           numeroEpisodio: true,
           titoloEpisodio: true,
+          riassuntoEpisodio: true,
+          descrizioneCompletaEpisodio: true,
+          linkEpisodio: true,
           slugEpisodio: true,
         },
         orderBy: {
