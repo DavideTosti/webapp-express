@@ -52,6 +52,9 @@ export async function episodiIndex(req, res) {
       titoloEpisodio: true,
       slugEpisodio: true,
       numeroEpisodio: true,
+      riassuntoEpisodio: true,
+      descrizioneCompletaEpisodio: true,
+      linkEpisodio: true,
     },
     orderBy: {
       numeroEpisodio: "asc",
