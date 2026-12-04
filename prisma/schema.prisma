@@ -35,7 +35,7 @@ model Episodio {
   avventuraId                 Int
   titoloEpisodio              String    @db.VarChar(255)
   slugEpisodio                String    @db.VarChar(255)
-  numeroEpisodio              Int       @db.TinyInt
+  numeroEpisodio              Int       @db.SmallInt
   riassuntoEpisodio           String    @db.Text
   descrizioneCompletaEpisodio String    @db.LongText
   linkEpisodio                String?   @db.VarChar(2048)
