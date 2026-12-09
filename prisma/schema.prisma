@@ -26,8 +26,8 @@ model Avventura {
   descrizioneAvventura String          @db.LongText
   sistemaGioco         String          @db.VarChar(100)
   status               StatusAvventura
-
-  episodi Episodio[] //indica che un'Avventura può avere una lista di Episodi,relazione 1:N.
+  immagineAvventura    String?         @db.VarChar(2048)
+  episodi              Episodio[] //indica che un'Avventura può avere una lista di Episodi,relazione 1:N.
 }
 
 model Episodio {
@@ -39,6 +39,7 @@ model Episodio {
   riassuntoEpisodio           String    @db.Text
   descrizioneCompletaEpisodio String    @db.LongText
   linkEpisodio                String?   @db.VarChar(2048)
+  immagineEpisodio            String?   @db.VarChar(2048)
   avventura                   Avventura @relation(fields: [avventuraId], references: [id], onDelete: Cascade) //FK
 
   //avventura Avventura: rappresenta l'Avventura a cui appartiene l'Episodio.

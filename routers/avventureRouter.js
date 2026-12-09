@@ -6,6 +6,7 @@ import {
   avventureStore,
   avventureUpdate,
 } from "../controllers/avventureController.js";
+import upload from "../middlewares/upload.js";
 
 const router = express.Router();
 
@@ -16,10 +17,14 @@ router.get("/", avventureIndex);
 router.get("/:slugAvventura", avventureShow);
 
 //STORE (Create)
-router.post("/", avventureStore);
+router.post("/", upload.single("immagineAvventura"), avventureStore);
 
 //UPDATE (Update)
-router.patch("/:slugAvventura", avventureUpdate);
+router.patch(
+  "/:slugAvventura",
+  upload.single("immagineAvventura"),
+  avventureUpdate,
+);
 
 //DESTROY (Destroy)
 router.delete("/:slugAvventura", avventureDestroy);

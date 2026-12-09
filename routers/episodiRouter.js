@@ -7,6 +7,7 @@ import {
   episodiStore,
   episodiUpdate,
 } from "../controllers/episodiController.js";
+import upload from "../middlewares/upload.js";
 
 const router = express.Router({ mergeParams: true }); //mergeParams: true permette di accedere ai parametri dell'URL padre
 
@@ -17,10 +18,14 @@ router.get("/", episodiIndex);
 router.get("/:slugEpisodio", episodiShow);
 
 //STORE (Create) - creazione di un nuovo episodio
-router.post("/", episodiStore);
+router.post("/", upload.single("immagineEpisodio"), episodiStore);
 
 //UPDATE (Update) - modifica di uno specifico episodio
-router.patch("/:slugEpisodio", episodiUpdate);
+router.patch(
+  "/:slugEpisodio",
+  upload.single("immagineEpisodio"),
+  episodiUpdate,
+);
 
 //DESTROY (Destroy) - eliminazione di uno specifico episodio
 router.delete("/:slugEpisodio", episodiDestroy);

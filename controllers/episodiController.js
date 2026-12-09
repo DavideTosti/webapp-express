@@ -54,6 +54,7 @@ export async function episodiIndex(req, res) {
       numeroEpisodio: true,
       riassuntoEpisodio: true,
       descrizioneCompletaEpisodio: true,
+      immagineEpisodio: true,
       linkEpisodio: true,
     },
     orderBy: {
@@ -125,6 +126,10 @@ export async function episodiStore(req, res) {
     linkEpisodio,
   } = req.body;
 
+  const immagineEpisodio = req.file
+    ? `uploadsImmagini/${req.file.filename}`
+    : null;
+
   // controllo che i campi obbligatori non siano vuoti
   if (
     !trimmerStringa(titoloEpisodio) ||
@@ -172,6 +177,7 @@ export async function episodiStore(req, res) {
       descrizioneCompletaEpisodio: trimmerStringa(descrizioneCompletaEpisodio),
       riassuntoEpisodio: trimmerStringa(riassuntoEpisodio),
       linkEpisodio: trimmerStringa(linkEpisodio) ?? null, //come un OR, ma più attento a casi di falsy values. Se fosse solo `||` in caso di 0 lo considererebbe falsy
+      immagineEpisodio,
     },
   });
 
@@ -192,6 +198,10 @@ export async function episodiUpdate(req, res) {
   if (!slugEpisodio) {
     return inviaErrore(res, 400, "Lo slug dell'episodio non è valido");
   }
+
+  const immagineEpisodio = req.file
+    ? `uploadsImmagini/${req.file.filename}`
+    : undefined;
 
   // query al db per recuperare l'episodio
   const episodioEsiste = await prisma.episodio.findUnique({
@@ -261,6 +271,7 @@ export async function episodiUpdate(req, res) {
         linkEpisodio === null || linkEpisodio === ""
           ? null // Se viene passato null o stringa vuota, cancella il link nel DB
           : trimmerStringa(linkEpisodio),
+      immagineEpisodio,
     },
   });
 

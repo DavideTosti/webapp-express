@@ -1,7 +1,7 @@
 import prisma from "../libs/prismaClient.js";
 //helpers
 import inviaErrore from "../helpers/inviaErrore.js";
-import { trimmerStringa, trimmerNumero } from "../helpers/trimmer.js";
+import { trimmerStringa } from "../helpers/trimmer.js";
 import { generaSlug } from "../helpers/generaSlug.js";
 
 //INDEX
@@ -31,6 +31,7 @@ export async function avventureIndex(req, res) {
       descrizioneAvventura: true,
       sistemaGioco: true,
       status: true,
+      immagineAvventura: true,
       episodi: true,
     },
     orderBy: {
@@ -67,6 +68,7 @@ export async function avventureShow(req, res) {
           titoloEpisodio: true,
           riassuntoEpisodio: true,
           descrizioneCompletaEpisodio: true,
+          immagineEpisodio: true,
           linkEpisodio: true,
           slugEpisodio: true,
         },
@@ -90,6 +92,9 @@ export async function avventureStore(req, res) {
   // prende i dati dell'avventura dai parametri della richiesta
   const { titoloAvventura, descrizioneAvventura, sistemaGioco, status } =
     req.body;
+  const immagineAvventura = req.file
+    ? `uploadsImmagini/${req.file.filename}`
+    : null;
 
   // controllo che i campi obbligatori non siano vuoti
   if (
@@ -129,6 +134,7 @@ export async function avventureStore(req, res) {
       descrizioneAvventura: trimmerStringa(descrizioneAvventura),
       sistemaGioco: trimmerStringa(sistemaGioco),
       status: trimmerStringa(status).toUpperCase(),
+      immagineAvventura,
     },
   });
   res.status(201).json(nuovaAvventura);
@@ -143,6 +149,10 @@ export async function avventureUpdate(req, res) {
   if (!avventuraSlug) {
     return inviaErrore(res, 400, "L'avventura non è valida");
   }
+
+  const immagineAvventura = req.file
+    ? `uploadsImmagini/${req.file.filename}`
+    : undefined;
 
   // query al db per trovare l'avventura tramite lo slug
   const avventuraEsiste = await prisma.avventura.findUnique({
@@ -194,6 +204,7 @@ export async function avventureUpdate(req, res) {
       descrizioneAvventura: trimmerStringa(descrizioneAvventura),
       sistemaGioco: trimmerStringa(sistemaGioco),
       status: trimmerStringa(status)?.toUpperCase(),
+      immagineAvventura,
     },
   });
 

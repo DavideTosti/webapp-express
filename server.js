@@ -10,6 +10,9 @@ const port = process.env.PORT || 3000;
 
 //Middleware per il parsing del corpo delle richieste JSON
 server.use(cors({ origin: "http://localhost:5173" }));
+
+server.use(express.static("public"));
+
 server.use(express.json());
 
 server.get("/", (req, res) => {
