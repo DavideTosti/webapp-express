@@ -150,6 +150,7 @@ export async function avventureUpdate(req, res) {
     return inviaErrore(res, 400, "L'avventura non è valida");
   }
 
+  //gestione immagine copertina avventura
   let immagineAvventura = undefined;
 
   if (req.file) {

@@ -199,6 +199,7 @@ export async function episodiUpdate(req, res) {
     return inviaErrore(res, 400, "Lo slug dell'episodio non è valido");
   }
 
+  //gestione immagine copertina episodio
   let immagineEpisodio = undefined;
 
   if (req.file) {
