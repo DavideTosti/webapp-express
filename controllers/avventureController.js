@@ -150,9 +150,13 @@ export async function avventureUpdate(req, res) {
     return inviaErrore(res, 400, "L'avventura non è valida");
   }
 
-  const immagineAvventura = req.file
-    ? `uploadsImmagini/${req.file.filename}`
-    : undefined;
+  let immagineAvventura = undefined;
+
+  if (req.file) {
+    immagineAvventura = `uploadsImmagini/${req.file.filename}`;
+  } else if (req.body.immagineAvventura === "") {
+    immagineAvventura = null;
+  }
 
   // query al db per trovare l'avventura tramite lo slug
   const avventuraEsiste = await prisma.avventura.findUnique({

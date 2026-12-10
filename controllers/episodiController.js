@@ -199,9 +199,13 @@ export async function episodiUpdate(req, res) {
     return inviaErrore(res, 400, "Lo slug dell'episodio non è valido");
   }
 
-  const immagineEpisodio = req.file
-    ? `uploadsImmagini/${req.file.filename}`
-    : undefined;
+  let immagineEpisodio = undefined;
+
+  if (req.file) {
+    immagineEpisodio = `uploadsImmagini/${req.file.filename}`;
+  } else if (req.body.immagineEpisodio === "") {
+    immagineEpisodio = null;
+  }
 
   // query al db per recuperare l'episodio
   const episodioEsiste = await prisma.episodio.findUnique({
