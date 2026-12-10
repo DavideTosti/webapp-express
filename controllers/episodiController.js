@@ -1,4 +1,6 @@
 import prisma from "../libs/prismaClient.js";
+import fs from "fs/promises";
+import path from "path";
 //helpers
 import inviaErrore from "../helpers/inviaErrore.js";
 import { trimmerStringa, trimmerNumero } from "../helpers/trimmer.js";
@@ -199,15 +201,6 @@ export async function episodiUpdate(req, res) {
     return inviaErrore(res, 400, "Lo slug dell'episodio non è valido");
   }
 
-  //gestione immagine copertina episodio
-  let immagineEpisodio = undefined;
-
-  if (req.file) {
-    immagineEpisodio = `uploadsImmagini/${req.file.filename}`;
-  } else if (req.body.immagineEpisodio === "") {
-    immagineEpisodio = null;
-  }
-
   // query al db per recuperare l'episodio
   const episodioEsiste = await prisma.episodio.findUnique({
     // cerca tramite chiave composta @@unique([avventuraId, slugEpisodio])
@@ -222,6 +215,15 @@ export async function episodiUpdate(req, res) {
   // controlla che l'episodio esista
   if (!episodioEsiste) {
     return inviaErrore(res, 404, "Episodio non trovato");
+  }
+
+  //gestione immagine copertina episodio
+  let immagineEpisodio = undefined;
+
+  if (req.file) {
+    immagineEpisodio = `uploadsImmagini/${req.file.filename}`;
+  } else if (req.body.immagineEpisodio === "") {
+    immagineEpisodio = null;
   }
 
   // dati da aggiornare
@@ -280,6 +282,16 @@ export async function episodiUpdate(req, res) {
     },
   });
 
+  // elimina la vecchia immagine se è stata sostituita o rimossa
+  if (
+    (req.file || req.body.immagineEpisodio === "") &&
+    episodioEsiste.immagineEpisodio
+  ) {
+    await fs.unlink(
+      path.join(process.cwd(), "public", episodioEsiste.immagineEpisodio),
+    );
+  }
+
   res.json(episodioAggiornato);
 }
 
@@ -319,6 +331,13 @@ export async function episodiDestroy(req, res) {
       id: episodioEsiste.id,
     },
   });
+
+  //elimina immagine se presente
+  if (episodioEsiste.immagineEpisodio) {
+    await fs.unlink(
+      path.join(process.cwd(), "public", episodioEsiste.immagineEpisodio),
+    );
+  }
 
   res.sendStatus(204);
 }

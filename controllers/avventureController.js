@@ -1,4 +1,6 @@
 import prisma from "../libs/prismaClient.js";
+import fs from "fs/promises";
+import path from "path";
 //helpers
 import inviaErrore from "../helpers/inviaErrore.js";
 import { trimmerStringa } from "../helpers/trimmer.js";
@@ -150,15 +152,6 @@ export async function avventureUpdate(req, res) {
     return inviaErrore(res, 400, "L'avventura non è valida");
   }
 
-  //gestione immagine copertina avventura
-  let immagineAvventura = undefined;
-
-  if (req.file) {
-    immagineAvventura = `uploadsImmagini/${req.file.filename}`;
-  } else if (req.body.immagineAvventura === "") {
-    immagineAvventura = null;
-  }
-
   // query al db per trovare l'avventura tramite lo slug
   const avventuraEsiste = await prisma.avventura.findUnique({
     where: {
@@ -169,6 +162,15 @@ export async function avventureUpdate(req, res) {
   //controlla che l'avventura cercata esista
   if (!avventuraEsiste) {
     return inviaErrore(res, 404, "Avventura non trovata");
+  }
+
+  //gestione immagine copertina avventura
+  let immagineAvventura = undefined;
+
+  if (req.file) {
+    immagineAvventura = `uploadsImmagini/${req.file.filename}`;
+  } else if (req.body.immagineAvventura === "") {
+    immagineAvventura = null;
   }
 
   //dati da aggiornare
@@ -213,6 +215,16 @@ export async function avventureUpdate(req, res) {
     },
   });
 
+  // elimina la vecchia immagine se è stata sostituita o rimossa
+  if (
+    (req.file || req.body.immagineAvventura === "") &&
+    avventuraEsiste.immagineAvventura
+  ) {
+    await fs.unlink(
+      path.join(process.cwd(), "public", avventuraEsiste.immagineAvventura),
+    );
+  }
+
   res.json(avventuraAggiornata);
 }
 
@@ -245,5 +257,11 @@ export async function avventureDestroy(req, res) {
     },
   });
 
+  //elimina immagine se presente
+  if (avventuraEsiste.immagineAvventura) {
+    await fs.unlink(
+      path.join(process.cwd(), "public", avventuraEsiste.immagineAvventura),
+    );
+  }
   res.sendStatus(204);
 }
